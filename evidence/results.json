@@ -1,0 +1,70 @@
+{
+  "timestamp_utc": "2026-12-31T18:54:02.842624+00:00",
+  "tool": "Python 3.12.16 http.client",
+  "scope": "Self-contained training HTTP server bound to IPv4 loopback; no external target.",
+  "baseline": {
+    "target": "http://127.0.0.1:40265/",
+    "status": 200,
+    "reason": "OK",
+    "headers": {
+      "Server": "BaseHTTP/0.6 Python/3.12.16",
+      "Date": "Thu, 31 Dec 2026 18:54:01 GMT",
+      "Content-Type": "text/html; charset=utf-8",
+      "Set-Cookie": "demo=training; Path=/"
+    },
+    "body": "<html><title>Local Training Lab</title><h1>Local HTTP Security Lab</h1><p>Non-sensitive demonstration response.</p></html>"
+  },
+  "retest": {
+    "target": "http://127.0.0.1:33553/",
+    "status": 200,
+    "reason": "OK",
+    "headers": {
+      "Server": "BaseHTTP/0.6 Python/3.12.16",
+      "Date": "Thu, 31 Dec 2026 18:54:02 GMT",
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+      "X-Frame-Options": "DENY",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Set-Cookie": "demo=training; Path=/; HttpOnly; SameSite=Lax"
+    },
+    "body": "<html><title>Local Training Lab</title><h1>Local HTTP Security Lab</h1><p>Non-sensitive demonstration response.</p></html>"
+  },
+  "checks": [
+    {
+      "control": "Content-Security-Policy present",
+      "baseline": false,
+      "retest": true
+    },
+    {
+      "control": "X-Frame-Options DENY",
+      "baseline": false,
+      "retest": true
+    },
+    {
+      "control": "X-Content-Type-Options nosniff",
+      "baseline": false,
+      "retest": true
+    },
+    {
+      "control": "Referrer-Policy no-referrer",
+      "baseline": false,
+      "retest": true
+    },
+    {
+      "control": "Demo cookie HttpOnly",
+      "baseline": false,
+      "retest": true
+    },
+    {
+      "control": "Demo cookie SameSite=Lax",
+      "baseline": false,
+      "retest": true
+    }
+  ],
+  "limitations": [
+    "HTTP-only lab: TLS, HSTS and Secure cookie behavior not tested.",
+    "Configuration observations only; no exploitation demonstrated.",
+    "Burp Suite and OWASP ZAP were not used in this run."
+  ]
+}

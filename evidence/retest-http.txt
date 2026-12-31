@@ -1,0 +1,13 @@
+GET http://127.0.0.1:33553/ (loopback only)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.12.16
+Date: Thu, 31 Dec 2026 18:54:02 GMT
+Content-Type: text/html; charset=utf-8
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Set-Cookie: demo=training; Path=/; HttpOnly; SameSite=Lax
+
+<html><title>Local Training Lab</title><h1>Local HTTP Security Lab</h1><p>Non-sensitive demonstration response.</p></html>
+

@@ -1,0 +1,21 @@
+LOOPBACK HTTP SECURITY ASSESSMENT
+Run: 2026-12-31T18:54:02.842624+00:00
+Tool: Python 3.12.16 http.client
+Baseline: http://127.0.0.1:40265/    HTTP 200
+Retest:   http://127.0.0.1:33553/    HTTP 200
+
+CONTROL                                       BEFORE    AFTER
+--------------------------------------------------------------
+Content-Security-Policy present                 FAIL     PASS
+X-Frame-Options DENY                            FAIL     PASS
+X-Content-Type-Options nosniff                  FAIL     PASS
+Referrer-Policy no-referrer                     FAIL     PASS
+Demo cookie HttpOnly                            FAIL     PASS
+Demo cookie SameSite=Lax                        FAIL     PASS
+--------------------------------------------------------------
+Baseline: 0/6 controls passed
+Retest:   6/6 controls passed
+
+No external systems tested.
+No active exploit attempts or vulnerability scanner ran.
+HTTP-only: TLS, HSTS, and Secure cookie behavior not tested.

@@ -1,60 +1,72 @@
-# Web Testing | Burp Suite & OWASP ZAP
+# Web Testing | Evidence-based HTTP Security Lab
 
-A web application security testing portfolio resource covering manual HTTP inspection, passive security review, reporting, and remediation verification.
+Reproducible web application security assessment using a self-contained local training server. This repository contains **actual recorded HTTP responses and control-check results** from an assessment executed on 31 December 2026 (UTC), plus report images rendered from those results.
 
-> **Evidence notice:** Every image below is an original, illustrative demonstration created for this repository. It is not a screenshot of a running Burp Suite or ZAP session, and it does not demonstrate completed testing or verified vulnerabilities. All hosts, requests and findings are fictional examples. Replace with sanitized captures from actual authorized lab work when available.
+> **Evidence scope:** The target is an isolated, deliberately configured Python HTTP training server bound to `127.0.0.1`. The recorded run used Python 3.12.16 `http.client`, not Burp Suite or OWASP ZAP. The images are rendered evidence reports, not screenshots of either scanner. No real client, production website, or other external system was tested.
 
-## Skills and workflow
+## Actual test results
 
-- HTTP request and response inspection
-- Proxy history review and manual baseline comparison
-- Passive security alert triage
-- Security header and cookie configuration review
-- OWASP-aligned reporting, remediation and retesting
+![Actual baseline versus retest control checks](evidence/images/01-assessment-results.png)
 
-## 1. Burp Suite — HTTP history
+| Configuration control | Baseline | Hardened retest |
+|---|---|---|
+| Content-Security-Policy present | Fail | Pass |
+| X-Frame-Options DENY | Fail | Pass |
+| X-Content-Type-Options nosniff | Fail | Pass |
+| Referrer-Policy no-referrer | Fail | Pass |
+| Demo cookie HttpOnly | Fail | Pass |
+| Demo cookie SameSite=Lax | Fail | Pass |
+| HTTP response status | 200 OK | 200 OK |
 
-![Illustrative HTTP history review](screenshots/01-burp-http-history.svg)
+Six deliberately omitted configuration controls were added and observed on retest. These are observations from a controlled lab, **not six independently exploited vulnerabilities**. The CSP is intentionally restrictive for the minimal training page; production policy must be tailored to the application.
 
-Review requests, endpoints, status codes and response headers. Exclude credentials and personal data from retained evidence.
+## Recorded HTTP evidence
 
-## 2. Burp Suite — manual request review
+### Baseline request and response
 
-![Illustrative request and response comparison](screenshots/02-burp-repeater.svg)
+![Actual baseline response headers rendered as a report](evidence/images/02-baseline-http.png)
 
-Compare a baseline request and response in an authorized target environment; document observations accurately.
+### Hardened response and verification
 
-## 3. OWASP ZAP — passive alert review
+![Actual hardened response headers rendered as a report](evidence/images/03-retest-http.png)
 
-![Illustrative passive alert triage](screenshots/03-zap-passive-review.svg)
+- [Raw baseline HTTP capture](evidence/baseline-http.txt)
+- [Raw hardened HTTP capture](evidence/retest-http.txt)
+- [Recorded results JSON](evidence/results.json)
+- [Text assessment output](evidence/assessment.txt)
+- [Full visual evidence report (PDF)](evidence/actual-http-evidence.pdf)
 
-Assess candidate findings in context. A scanner alert alone is not proof of a vulnerability.
+## Reproduce the assessment
 
-## 4. Remediation and retesting
+Python 3 is sufficient; there are no additional dependencies and no external requests.
 
-![Illustrative remediation and verification](screenshots/04-remediation-retest.svg)
+```bash
+python lab/run_assessment.py --output my-evidence
+```
 
-Review remediation with developers, verify effectiveness, and record actual retest outcomes.
+The test starts two temporary loopback servers, collects HTTP responses, evaluates the six controls, saves evidence and exits. It verifies both HTTP responses return 200 and all hardened controls pass. Use a separate output directory to preserve the published run.
 
-## Lab methodology
+## Burp Suite and OWASP ZAP practice
 
-1. Establish written authorization and scope. Use an isolated, intentionally vulnerable training environment.
-2. Record the application, tool versions, scope, and test date.
-3. Collect harmless baseline HTTP traffic and review security controls.
-4. Validate candidate observations manually; distinguish confirmed findings from unverified alerts.
-5. Prepare a concise report with risk, evidence, remediation and retest status.
-6. Sanitize every capture before sharing.
+The same training server can be started for authorized manual inspection in your own local environment:
 
-See the [lab evidence template](docs/lab-evidence-template.md).
+```bash
+python lab/run_assessment.py --serve baseline --port 8765
+```
 
-## Learning resources
+Visit `http://127.0.0.1:8765/` in a locally configured proxy browser, inspect its HTTP history and response headers, and capture your own screenshots. Stop the server with Ctrl+C, then run the same command with `--serve retest` to inspect the hardened response. Use Burp Suite's HTTP history or ZAP's passive review feature. Only include genuine, sanitized captures and the associated tool version and timestamp.
 
-- [PortSwigger Web Security Academy](https://portswigger.net/web-security)
-- [ZAP documentation](https://www.zaproxy.org/docs/)
-- [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/)
+Burp and ZAP are not installed in the execution workspace used for the recorded test, so no completed Burp or ZAP session is claimed. See the [lab evidence template](docs/lab-evidence-template.md) for documenting future scanner runs.
+
+## Limitations
+
+- HTTP-only local lab: TLS, HSTS and Secure cookie behavior were not tested.
+- No active exploitation, authentication assessment, or full vulnerability audit was performed.
+- A header alone does not guarantee comprehensive protection; validate each control in application context.
+- Report images are generated from the recorded JSON using [the rendering script](lab/render_evidence.py), not simulated software interfaces.
 
 ## Responsible use
 
-For education and authorized security assessments only. Do not test systems outside an explicitly approved scope. No exploit scripts, real targets, credentials, or client data are included.
+Use only systems you own or have permission to assess. This example is designed to remain on loopback, with no credentials or client data.
 
 *Portfolio maintained by Muhammad Nauman (GitHub: naumanbakhar).*
